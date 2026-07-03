@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: opportunity-tracker
+  datasource:
+    url: jdbc:h2:mem:opportunitytracker;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: true
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# ------------------------------------------------------------------ #
+# JWT configuration
+# ------------------------------------------------------------------ #
+# Secret is a base64-encoded HMAC-SHA-256 key (>= 32 raw bytes).
+# In production, load this from environment variable / vault, never commit.
+# Example valid dev secret (do NOT reuse in prod):
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:Y2hhbmdlLXRoaXMtaW4tcHJvZC0zMi1ieXRlcy1taW5pbXVtLWJhc2U2NA==}
+      access-token-expiration-ms: 900000        # 15 minutes
+      refresh-token-expiration-ms: 604800000    # 7 days
+      issuer: opportunity-tracker
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.prerna.opportunitytracker: DEBUG

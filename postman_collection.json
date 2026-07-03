@@ -1,0 +1,132 @@
+{
+  "info": {
+    "name": "JWT Opportunity Tracker",
+    "_postman_id": "b0b39c2b-0000-4000-8000-000000000001",
+    "description": "Manual smoke suite for the JWT Opportunity Tracker demo. Set the `baseUrl` collection variable to http://localhost:8080 before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",      "value": "http://localhost:8080" },
+    { "key": "accessToken",  "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Login as manager",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"manager\",\n  \"password\": \"Password@123\"\n}"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "const body = pm.response.json();",
+            "pm.collectionVariables.set('accessToken',  body.accessToken);",
+            "pm.collectionVariables.set('refreshToken', body.refreshToken);",
+            "pm.test('200 OK',        () => pm.response.to.have.status(200));",
+            "pm.test('has access',    () => pm.expect(body.accessToken).to.be.a('string'));",
+            "pm.test('has refresh',   () => pm.expect(body.refreshToken).to.be.a('string'));"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "2. List opportunities",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/opportunities"
+      }
+    },
+    {
+      "name": "3. Create opportunity (manager -> 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type",  "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "url": "{{baseUrl}}/opportunities",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman - Demo Deal\",\n  \"accountName\": \"Postman Corp\",\n  \"stage\": \"PROSPECT\",\n  \"amount\": 15000\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Refresh access token",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/refresh",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "const body = pm.response.json();",
+            "pm.collectionVariables.set('accessToken', body.accessToken);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "5. Login as rep",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"rep\",\n  \"password\": \"Password@123\"\n}"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "const body = pm.response.json();",
+            "pm.collectionVariables.set('accessToken', body.accessToken);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "6. Rep tries to create -> 403 Forbidden",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type",  "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "url": "{{baseUrl}}/opportunities",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"X\",\n  \"accountName\": \"Y\",\n  \"stage\": \"PROSPECT\",\n  \"amount\": 1\n}"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+          ]
+        }
+      }]
+    }
+  ]
+}

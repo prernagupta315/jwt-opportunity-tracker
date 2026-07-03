@@ -1,0 +1,41 @@
+# Build
+target/
+!.mvn/wrapper/maven-wrapper.jar
+build/
+out/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / runtime
+*.log
+logs/
+hs_err_pid*
+replay_pid*
+
+# Env (never commit secrets)
+.env
+application-*.local.yml
+application-*.local.properties
+
+# H2
+*.mv.db
+*.trace.db
+
+# Docker
+.dockerignore.local
+
+# Private prep notes — remove this line if you want to publish the cheat sheet
+docs/INTERVIEW_CHEAT_SHEET.md
